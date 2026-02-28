@@ -13,6 +13,26 @@ on:
         type: string
         required: false
         default: "sync"
+      scenario:
+        description: "Synthetic scenario"
+        type: choice
+        required: false
+        default: "stable_salary"
+        options:
+          - stable_salary
+          - inflation_shift
+          - subscription_spike
+          - income_drop
+      rows:
+        description: "Feature row count"
+        type: string
+        required: false
+        default: "100"
+      seed:
+        description: "Random seed (optional)"
+        type: string
+        required: false
+        default: ""
 
 jobs:
   sync:
@@ -40,14 +60,21 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pandas requests
+          pip install "pandas<3" numpy requests
 
       - name: Run sync script
         run: |
           BATCH_ID="${{ github.event.inputs.batch_id }}"
+          SEED="${{ github.event.inputs.seed }}"
           if [ -z "$BATCH_ID" ] || [ "$BATCH_ID" = "sync" ]; then
             BATCH_ID="sync-${GITHUB_RUN_ID}"
           fi
-          python scripts/nordea_sync.py \
+          CMD=(python scripts/nordea_sync.py \
             --domain "${{ github.event.inputs.domain || 'nordea' }}" \
-            --batch-id "${BATCH_ID}"
+            --batch-id "${BATCH_ID}" \
+            --scenario "${{ github.event.inputs.scenario || 'stable_salary' }}" \
+            --rows "${{ github.event.inputs.rows || '100' }}")
+          if [ -n "$SEED" ]; then
+            CMD+=(--seed "$SEED")
+          fi
+          "${CMD[@]}"
