@@ -12,17 +12,10 @@ Checks whether new data still looks like the data a model was trained on, and op
 
 ## How it works
 
-```mermaid
-flowchart LR
-  G[Make a batch] --> F[Work out 10 features]
-  F --> C{Compare with<br/>the baseline}
-  C --> D[Input drift<br/>Evidently]
-  C --> S[Score drift<br/>PSI]
-  D --> R[Green, yellow or red]
-  S --> R
-  R -- red --> T[Ticket and<br/>GitHub issue]
-  R --> U[Dashboard]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Tejaswath/Driftwatch/main/docs/how-it-works-dark.webp">
+  <img src="https://raw.githubusercontent.com/Tejaswath/Driftwatch/main/docs/how-it-works-light.webp" width="820" alt="The steps: make a batch, work out 10 features, check whether the input changed (Evidently) and whether the scores changed (PSI), and mark the run green, yellow or red. Every run shows on the dashboard. A red one also creates a ticket and a GitHub issue.">
+</picture>
 
 A run gets the worse of the two colours:
 
